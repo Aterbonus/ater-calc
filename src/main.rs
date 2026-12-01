@@ -196,3 +196,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("result: {}", solve_reverse_polish_notation(&reverse_polish_notation));
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn test_parse() {
+        assert_eq!(parse("1").unwrap(), [Token::Number(1.0)]);
+        assert_eq!(parse("1+1").unwrap(), [Token::Number(1.0), Token::Operator(ADDITION), Token::Number(1.0)]);
+    }
+}

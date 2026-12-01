@@ -2,10 +2,10 @@ use std::collections::VecDeque;
 use std::error::Error;
 use std::fmt::{Display, Formatter};
 
-#[derive(Debug)]
-enum Token<'a> {
+#[derive(Debug, PartialEq)]
+enum Token {
     Number(f64),
-    Operator(&'a Operation)
+    Operator(Operation)
 }
 
 #[derive(Debug)]
@@ -42,13 +42,13 @@ impl Display for OperationError {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 enum Direction {
     Left,
     Right
 }
 
-#[derive(Debug)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 struct Operation {
     symbol: &'static str,
     operands: usize,
@@ -125,10 +125,10 @@ fn parse(s: &str) -> Result<Vec<Token>, ParserError> {
         }
 
         match c {
-            '+' => tokens.push(Token::Operator(&ADDITION)),
-            '-' => tokens.push(Token::Operator(&SUBSTRACTION)),
-            '*' => tokens.push(Token::Operator(&MULTIPLICATION)),
-            '/' => tokens.push(Token::Operator(&DIVISION)),
+            '+' => tokens.push(Token::Operator(ADDITION)),
+            '-' => tokens.push(Token::Operator(SUBSTRACTION)),
+            '*' => tokens.push(Token::Operator(MULTIPLICATION)),
+            '/' => tokens.push(Token::Operator(DIVISION)),
             _ if c.is_whitespace() => (),
             c => return Err(ParserError::WrongCharacter(c, i))
         }
@@ -140,8 +140,8 @@ fn parse(s: &str) -> Result<Vec<Token>, ParserError> {
 }
 
 fn shunting_yard(tokens: Vec<Token>) -> VecDeque<Token> {
-    let mut output_queue = VecDeque::<Token>::new();
-    let mut operator_stack = Vec::<&Operation>::new();
+    let mut output_queue = VecDeque::<Token>::with_capacity(tokens.len());
+    let mut operator_stack = Vec::<Operation>::new();
 
     for token in tokens {
         match token {

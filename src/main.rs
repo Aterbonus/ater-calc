@@ -167,12 +167,32 @@ fn shunting_yard(tokens: Vec<Token>) -> VecDeque<Token> {
     output_queue
 }
 
+fn solve_reverse_polish_notation(tokens: &VecDeque<Token>) -> f64 {
+    let mut result_stack = Vec::<f64>::new();
+
+    for token in tokens {
+        match token {
+            &Token::Operator(op) => {
+                if let Ok(n) = (op.apply)(&result_stack.split_off(result_stack.len() - op.operands)) {
+                    result_stack.push(n);
+                }
+            }
+            &Token::Number(n) => {
+                result_stack.push(n);
+            }
+        }
+    }
+
+    result_stack.pop().unwrap()
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut line = String::new();
     std::io::stdin().read_line(&mut line)?;
     let tokens = parse(&line)?;
-
-    println!("{:?}", tokens);
-
+    println!("tokens: {:?}", tokens);
+    let reverse_polish_notation = shunting_yard(tokens);
+    println!("polish notation: {:?}", reverse_polish_notation);
+    println!("result: {}", solve_reverse_polish_notation(&reverse_polish_notation));
     Ok(())
 }

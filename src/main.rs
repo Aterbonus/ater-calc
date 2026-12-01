@@ -5,36 +5,36 @@ use std::fmt::{Display, Formatter};
 #[derive(Debug, PartialEq)]
 enum Token {
     Number(f64),
-    Operator(Operation)
+    Operator(Operator)
 }
 
 #[derive(Debug)]
-enum ParserError {
-    WrongNumberOfDots(usize),
-    WrongCharacter(char, usize),
+enum TokenizeError {
+    MultipleDecimalPoints(usize),
+    UnexpectedCharacter(char, usize),
     InvalidNumber(String, usize)
 }
 
-impl Error for ParserError {}
+impl Error for TokenizeError {}
 
-impl Display for ParserError {
+impl Display for TokenizeError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::WrongNumberOfDots(p) => write!(f, "A second dot was found in a number at position {p}"),
-            Self::WrongCharacter(c, p) => write!(f, "The character {c} is not recognized at position {p}"),
+            Self::MultipleDecimalPoints(p) => write!(f, "A second dot was found in a number at position {p}"),
+            Self::UnexpectedCharacter(c, p) => write!(f, "The character {c} is not recognized at position {p}"),
             Self::InvalidNumber(text, position) => write!(f, "Invalid number '{text}' at position {position}")
         }
     }
 }
 
 #[derive(Debug)]
-enum OperationError {
+enum OperatorError {
     DivisionByZero
 }
 
-impl Error for OperationError {}
+impl Error for OperatorError {}
 
-impl Display for OperationError {
+impl Display for OperatorError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::DivisionByZero => write!(f, "Hey, don't explode the universe")
@@ -43,76 +43,76 @@ impl Display for OperationError {
 }
 
 #[derive(Copy, Clone, Debug, PartialEq)]
-enum Direction {
+enum Associativity {
     Left,
     Right
 }
 
 #[derive(Copy, Clone, Debug, PartialEq)]
-struct Operation {
+struct Operator {
     symbol: &'static str,
-    operands: usize,
+    arity: usize,
     precedence: u8,
-    associativity: Direction,
-    apply: fn(&[f64]) -> Result<f64, OperationError>
+    associativity: Associativity,
+    apply: fn(&[f64]) -> Result<f64, OperatorError>
 }
 
-static ADDITION: Operation = Operation {
+static ADDITION: Operator = Operator {
     symbol: "+",
-    operands: 2,
+    arity: 2,
     precedence: 1,
-    associativity: Direction::Left,
+    associativity: Associativity::Left,
     apply: |args| Ok(args[0] + args[1]),
 };
 
-static SUBSTRACTION: Operation = Operation {
+static SUBTRACTION: Operator = Operator {
     symbol: "-",
-    operands: 2,
+    arity: 2,
     precedence: 1,
-    associativity: Direction::Left,
+    associativity: Associativity::Left,
     apply: |args| Ok(args[0] - args[1]),
 };
 
-static MULTIPLICATION: Operation = Operation {
+static MULTIPLICATION: Operator = Operator {
     symbol: "*",
-    operands: 2,
+    arity: 2,
     precedence: 2,
-    associativity: Direction::Left,
+    associativity: Associativity::Left,
     apply: |args| Ok(args[0] * args[1]),
 };
 
-static DIVISION: Operation = Operation {
+static DIVISION: Operator = Operator {
     symbol: "/",
-    operands: 2,
+    arity: 2,
     precedence: 2,
-    associativity: Direction::Left,
+    associativity: Associativity::Left,
     apply: |args| {
         if args[1] == 0.0 {
-            return Err(OperationError::DivisionByZero);
+            return Err(OperatorError::DivisionByZero);
         }
         Ok(args[0] / args[1])
     },
 };
 
-fn parse(s: &str) -> Result<Vec<Token>, ParserError> {
+fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
     let mut chars = s.chars().enumerate().peekable();
     let mut tokens: Vec<Token> = Vec::new();
 
     while let Some(&(i, c)) = chars.peek() {
 
         if c.is_ascii_digit() {
-            let mut buffer = String::new();
+            let mut number_text = String::new();
             let mut already_a_dot = false;
 
             while let Some(&(i, c)) = chars.peek() {
                 if c.is_ascii_digit() {
-                    buffer.push(c);
+                    number_text.push(c);
                     chars.next();
                 } else if c == '.' {
                     if already_a_dot {
-                        return Err(ParserError::WrongNumberOfDots(i));
+                        return Err(TokenizeError::MultipleDecimalPoints(i));
                     }
-                    buffer.push(c);
+                    number_text.push(c);
                     already_a_dot = true;
                     chars.next();
                 } else {
@@ -120,17 +120,17 @@ fn parse(s: &str) -> Result<Vec<Token>, ParserError> {
                 }
             }
 
-            tokens.push(Token::Number(buffer.parse().map_err(|_| ParserError::InvalidNumber(buffer, i))?));
+            tokens.push(Token::Number(number_text.parse().map_err(|_| TokenizeError::InvalidNumber(number_text, i))?));
             continue;
         }
 
         match c {
             '+' => tokens.push(Token::Operator(ADDITION)),
-            '-' => tokens.push(Token::Operator(SUBSTRACTION)),
+            '-' => tokens.push(Token::Operator(SUBTRACTION)),
             '*' => tokens.push(Token::Operator(MULTIPLICATION)),
             '/' => tokens.push(Token::Operator(DIVISION)),
             _ if c.is_whitespace() => (),
-            c => return Err(ParserError::WrongCharacter(c, i))
+            c => return Err(TokenizeError::UnexpectedCharacter(c, i))
         }
 
         chars.next();
@@ -139,61 +139,61 @@ fn parse(s: &str) -> Result<Vec<Token>, ParserError> {
     Ok(tokens)
 }
 
-fn shunting_yard(tokens: Vec<Token>) -> VecDeque<Token> {
-    let mut output_queue = VecDeque::<Token>::with_capacity(tokens.len());
-    let mut operator_stack = Vec::<Operation>::new();
+fn to_rpn(tokens: Vec<Token>) -> VecDeque<Token> {
+    let mut output = VecDeque::<Token>::with_capacity(tokens.len());
+    let mut operators = Vec::<Operator>::new();
 
     for token in tokens {
         match token {
             Token::Number(_) => {
-                output_queue.push_back(token);
+                output.push_back(token);
             },
             Token::Operator(op) => {
-                while let Some(top_op_token) = operator_stack.pop_if(|top_op|
-                    top_op.precedence > op.precedence || (top_op.precedence == op.precedence && op.associativity == Direction::Left)
+                while let Some(top) = operators.pop_if(|top_op|
+                    top_op.precedence > op.precedence || (top_op.precedence == op.precedence && op.associativity == Associativity::Left)
                 ) {
-                    output_queue.push_back(Token::Operator(top_op_token));
+                    output.push_back(Token::Operator(top));
                 }
 
-                operator_stack.push(op);
+                operators.push(op);
             }
         }
     }
 
-    while let Some(op) = operator_stack.pop() {
-        output_queue.push_back(Token::Operator(op));
+    while let Some(op) = operators.pop() {
+        output.push_back(Token::Operator(op));
     }
 
-    output_queue
+    output
 }
 
-fn solve_reverse_polish_notation(tokens: &VecDeque<Token>) -> f64 {
-    let mut result_stack = Vec::<f64>::new();
+fn evaluate_rpn(tokens: &VecDeque<Token>) -> f64 {
+    let mut values = Vec::<f64>::new();
 
     for token in tokens {
         match token {
             &Token::Operator(op) => {
-                if let Ok(n) = (op.apply)(&result_stack.split_off(result_stack.len() - op.operands)) {
-                    result_stack.push(n);
+                if let Ok(n) = (op.apply)(&values.split_off(values.len() - op.arity)) {
+                    values.push(n);
                 }
             }
             &Token::Number(n) => {
-                result_stack.push(n);
+                values.push(n);
             }
         }
     }
 
-    result_stack.pop().unwrap()
+    values.pop().unwrap()
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut line = String::new();
     std::io::stdin().read_line(&mut line)?;
-    let tokens = parse(&line)?;
+    let tokens = tokenize(&line)?;
     println!("tokens: {:?}", tokens);
-    let reverse_polish_notation = shunting_yard(tokens);
-    println!("polish notation: {:?}", reverse_polish_notation);
-    println!("result: {}", solve_reverse_polish_notation(&reverse_polish_notation));
+    let rpn = to_rpn(tokens);
+    println!("reverse polish notation: {:?}", rpn);
+    println!("result: {}", evaluate_rpn(&rpn));
     Ok(())
 }
 

@@ -201,8 +201,13 @@ fn main() -> Result<(), Box<dyn Error>> {
 mod tests {
     use super::*;
     #[test]
-    fn test_parse() {
-        assert_eq!(parse("1").unwrap(), [Token::Number(1.0)]);
-        assert_eq!(parse("1+1").unwrap(), [Token::Number(1.0), Token::Operator(ADDITION), Token::Number(1.0)]);
+    fn tokenize_single_number() {
+        assert_eq!(tokenize("1").unwrap(), [Token::Number(1.0)]);
+        assert_eq!(tokenize("42").unwrap(), [Token::Number(42.0)]);
+    }
+
+    #[test]
+    fn tokenize_addition() {
+        assert_eq!(tokenize("1+2").unwrap(), [Token::Number(1.0), Token::Operator(ADDITION), Token::Number(2.0)]);
     }
 }

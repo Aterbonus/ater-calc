@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 
 pub fn to_rpn(tokens: Vec<Token>) -> VecDeque<Token> {
     let mut output = VecDeque::<Token>::with_capacity(tokens.len());
-    let mut operators = Vec::<Operator>::new();
+    let mut operators = Vec::<&'static Operator>::new();
 
     for token in tokens {
         match token {

@@ -1,18 +1,24 @@
 use crate::error::OperatorError;
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub enum Associativity {
     Left,
     Right,
 }
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Debug)]
 pub struct Operator {
     symbol: &'static str,
     pub arity: usize,
     pub precedence: u8,
     pub associativity: Associativity,
     pub apply: fn(&[f64]) -> Result<f64, OperatorError>,
+}
+
+impl PartialEq for Operator {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::eq(self, other)
+    }
 }
 
 pub static ADDITION: Operator = Operator {

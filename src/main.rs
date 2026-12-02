@@ -9,5 +9,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let rpn = to_rpn(tokens);
     println!("reverse polish notation: {:?}", rpn);
     println!("result: {}", evaluate_rpn(&rpn));
+    println!("{}", 1.0 == 1.0);
     Ok(())
 }

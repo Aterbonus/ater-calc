@@ -36,10 +36,10 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
         }
 
         match c {
-            '+' => tokens.push(Token::Operator(ADDITION)),
-            '-' => tokens.push(Token::Operator(SUBTRACTION)),
-            '*' => tokens.push(Token::Operator(MULTIPLICATION)),
-            '/' => tokens.push(Token::Operator(DIVISION)),
+            '+' => tokens.push(Token::Operator(&ADDITION)),
+            '-' => tokens.push(Token::Operator(&SUBTRACTION)),
+            '*' => tokens.push(Token::Operator(&MULTIPLICATION)),
+            '/' => tokens.push(Token::Operator(&DIVISION)),
             _ if c.is_whitespace() => (),
             c => return Err(TokenizeError::UnexpectedCharacter(c, i)),
         }
@@ -65,7 +65,7 @@ mod tests {
             tokenize("1+2").unwrap(),
             [
                 Token::Number(1.0),
-                Token::Operator(ADDITION),
+                Token::Operator(&ADDITION),
                 Token::Number(2.0)
             ]
         );

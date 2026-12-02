@@ -1,5 +1,5 @@
-use std::collections::VecDeque;
 use crate::token::Token;
+use std::collections::VecDeque;
 
 pub fn evaluate_rpn(tokens: &VecDeque<Token>) -> f64 {
     let mut values = Vec::<f64>::new();

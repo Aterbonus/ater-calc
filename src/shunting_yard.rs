@@ -1,6 +1,6 @@
-use std::collections::VecDeque;
 use crate::operator::{Associativity, Operator};
 use crate::token::Token;
+use std::collections::VecDeque;
 
 pub fn to_rpn(tokens: Vec<Token>) -> VecDeque<Token> {
     let mut output = VecDeque::<Token>::with_capacity(tokens.len());
@@ -10,11 +10,13 @@ pub fn to_rpn(tokens: Vec<Token>) -> VecDeque<Token> {
         match token {
             Token::Number(_) => {
                 output.push_back(token);
-            },
+            }
             Token::Operator(op) => {
-                while let Some(top) = operators.pop_if(|top_op|
-                    top_op.precedence > op.precedence || (top_op.precedence == op.precedence && op.associativity == Associativity::Left)
-                ) {
+                while let Some(top) = operators.pop_if(|top_op| {
+                    top_op.precedence > op.precedence
+                        || (top_op.precedence == op.precedence
+                            && op.associativity == Associativity::Left)
+                }) {
                     output.push_back(Token::Operator(top));
                 }
 

@@ -1,5 +1,5 @@
-use std::error::Error;
 use ater_calc::*;
+use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut line = String::new();

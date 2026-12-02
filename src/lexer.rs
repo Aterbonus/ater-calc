@@ -7,7 +7,6 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
     let mut tokens: Vec<Token> = Vec::new();
 
     while let Some(&(i, c)) = chars.peek() {
-
         if c.is_ascii_digit() {
             let mut number_text = String::new();
             let mut already_a_dot = false;
@@ -28,7 +27,11 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
                 }
             }
 
-            tokens.push(Token::Number(number_text.parse().map_err(|_| TokenizeError::InvalidNumber(number_text, i))?));
+            tokens.push(Token::Number(
+                number_text
+                    .parse()
+                    .map_err(|_| TokenizeError::InvalidNumber(number_text, i))?,
+            ));
             continue;
         }
 
@@ -38,7 +41,7 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
             '*' => tokens.push(Token::Operator(MULTIPLICATION)),
             '/' => tokens.push(Token::Operator(DIVISION)),
             _ if c.is_whitespace() => (),
-            c => return Err(TokenizeError::UnexpectedCharacter(c, i))
+            c => return Err(TokenizeError::UnexpectedCharacter(c, i)),
         }
 
         chars.next();
@@ -58,6 +61,13 @@ mod tests {
 
     #[test]
     fn tokenize_addition() {
-        assert_eq!(tokenize("1+2").unwrap(), [Token::Number(1.0), Token::Operator(ADDITION), Token::Number(2.0)]);
+        assert_eq!(
+            tokenize("1+2").unwrap(),
+            [
+                Token::Number(1.0),
+                Token::Operator(ADDITION),
+                Token::Number(2.0)
+            ]
+        );
     }
 }

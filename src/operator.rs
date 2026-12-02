@@ -3,7 +3,7 @@ use crate::error::OperatorError;
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Associativity {
     Left,
-    Right
+    Right,
 }
 
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -12,7 +12,7 @@ pub struct Operator {
     pub arity: usize,
     pub precedence: u8,
     pub associativity: Associativity,
-    pub apply: fn(&[f64]) -> Result<f64, OperatorError>
+    pub apply: fn(&[f64]) -> Result<f64, OperatorError>,
 }
 
 pub static ADDITION: Operator = Operator {

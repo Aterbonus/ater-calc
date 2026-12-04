@@ -51,6 +51,7 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::assert_matches;
     #[test]
     fn tokenize_single_number() {
         assert_eq!(tokenize("1").unwrap(), [Token::Number(1.0)]);
@@ -66,6 +67,76 @@ mod tests {
                 Token::Operator(&ADDITION),
                 Token::Number(2.0)
             ]
+        );
+    }
+
+    #[test]
+    fn tokenize_subtraction() {
+        assert_eq!(
+            tokenize("1-2").unwrap(),
+            [
+                Token::Number(1.0),
+                Token::Operator(&SUBTRACTION),
+                Token::Number(2.0)
+            ]
+        );
+    }
+
+    #[test]
+    fn tokenize_multiplication() {
+        assert_eq!(
+            tokenize("2*2").unwrap(),
+            [
+                Token::Number(2.0),
+                Token::Operator(&MULTIPLICATION),
+                Token::Number(2.0)
+            ]
+        );
+    }
+
+    #[test]
+    fn tokenize_division() {
+        assert_eq!(
+            tokenize("2/2").unwrap(),
+            [
+                Token::Number(2.0),
+                Token::Operator(&DIVISION),
+                Token::Number(2.0)
+            ]
+        );
+    }
+
+    #[test]
+    fn tokenize_with_spaces() {
+        assert_eq!(
+            tokenize("1\n+ 2\t*3-4/5").unwrap(),
+            [
+                Token::Number(1.0),
+                Token::Operator(&ADDITION),
+                Token::Number(2.0),
+                Token::Operator(&MULTIPLICATION),
+                Token::Number(3.0),
+                Token::Operator(&SUBTRACTION),
+                Token::Number(4.0),
+                Token::Operator(&DIVISION),
+                Token::Number(5.0)
+            ]
+        );
+    }
+
+    #[test]
+    fn tokenize_fails_on_multiple_decimal_points() {
+        assert_matches!(
+            tokenize("2.2.2"),
+            Err(TokenizeError::MultipleDecimalPoints(3))
+        );
+    }
+
+    #[test]
+    fn tokenize_fails_on_unexpected_character() {
+        assert_matches!(
+            tokenize("2$3"),
+            Err(TokenizeError::UnexpectedCharacter('$', 1))
         );
     }
 }

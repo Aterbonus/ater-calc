@@ -4,4 +4,6 @@ use crate::operator::Operator;
 pub enum Token {
     Number(f64),
     Operator(&'static Operator),
+    LeftParenthesis,
+    RightParenthesis,
 }

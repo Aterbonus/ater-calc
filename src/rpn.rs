@@ -1,7 +1,6 @@
 use crate::token::Token;
-use std::collections::VecDeque;
 
-pub fn evaluate_rpn(tokens: &VecDeque<Token>) -> f64 {
+pub fn evaluate_rpn(tokens: &[Token]) -> f64 {
     let mut values = Vec::<f64>::new();
 
     for token in tokens {
@@ -14,6 +13,7 @@ pub fn evaluate_rpn(tokens: &VecDeque<Token>) -> f64 {
             Token::Number(n) => {
                 values.push(*n);
             }
+            _ => {}
         }
     }
 

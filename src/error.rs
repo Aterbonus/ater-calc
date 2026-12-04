@@ -36,3 +36,18 @@ impl Display for OperatorError {
         }
     }
 }
+
+#[derive(Debug)]
+pub enum ShuntingYardError {
+    MismatchedParenthesis,
+}
+
+impl Error for ShuntingYardError {}
+
+impl Display for ShuntingYardError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MismatchedParenthesis => write!(f, "Mismatched parenthesis at position"),
+        }
+    }
+}

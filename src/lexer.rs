@@ -38,6 +38,8 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
             '-' => tokens.push(Token::Operator(&SUBTRACTION)),
             '*' => tokens.push(Token::Operator(&MULTIPLICATION)),
             '/' => tokens.push(Token::Operator(&DIVISION)),
+            '(' => tokens.push(Token::LeftParenthesis),
+            ')' => tokens.push(Token::RightParenthesis),
             _ if c.is_whitespace() => (),
             c => return Err(TokenizeError::UnexpectedCharacter(c, i)),
         }
@@ -52,6 +54,12 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
 mod tests {
     use super::*;
     use std::assert_matches;
+
+    #[test]
+    fn tokenize_empty_string() {
+        assert_eq!(tokenize("").unwrap(), []);
+    }
+
     #[test]
     fn tokenize_single_number() {
         assert_eq!(tokenize("1").unwrap(), [Token::Number(1.0)]);
@@ -102,6 +110,22 @@ mod tests {
                 Token::Number(2.0),
                 Token::Operator(&DIVISION),
                 Token::Number(2.0)
+            ]
+        );
+    }
+
+    #[test]
+    fn tokenize_with_parenthesis() {
+        assert_eq!(
+            tokenize("3*(10+3)").unwrap(),
+            [
+                Token::Number(3.0),
+                Token::Operator(&MULTIPLICATION),
+                Token::LeftParenthesis,
+                Token::Number(10.0),
+                Token::Operator(&ADDITION),
+                Token::Number(3.0),
+                Token::RightParenthesis
             ]
         );
     }

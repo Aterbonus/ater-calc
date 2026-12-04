@@ -1,13 +1,16 @@
 use ater_calc::*;
 use std::error::Error;
+use std::io::Write;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let stdin = std::io::stdin();
+    let mut stdout = std::io::stdout();
     let mut line = String::new();
-    std::io::stdin().read_line(&mut line)?;
+    print!("Give me some operations: ");
+    stdout.flush()?;
+    stdin.read_line(&mut line)?;
     let tokens = tokenize(&line)?;
-    println!("tokens: {:?}", tokens);
-    let rpn = to_rpn(tokens);
-    println!("reverse polish notation: {:?}", rpn);
+    let rpn = to_rpn(tokens)?;
     println!("result: {}", evaluate_rpn(&rpn));
     Ok(())
 }

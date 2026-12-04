@@ -27,11 +27,9 @@ pub fn tokenize(s: &str) -> Result<Vec<Token>, TokenizeError> {
                 }
             }
 
-            tokens.push(Token::Number(
-                number_text
-                    .parse()
-                    .map_err(|_| TokenizeError::InvalidNumber(number_text, i))?,
-            ));
+            tokens.push(Token::Number(number_text.parse().unwrap_or_else(|_| {
+                panic!("The number '{number_text}' can't be parsed")
+            })));
             continue;
         }
 

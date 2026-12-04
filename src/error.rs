@@ -5,7 +5,6 @@ use std::fmt::{Display, Formatter};
 pub enum TokenizeError {
     MultipleDecimalPoints(usize),
     UnexpectedCharacter(char, usize),
-    InvalidNumber(String, usize),
 }
 
 impl Error for TokenizeError {}
@@ -18,9 +17,6 @@ impl Display for TokenizeError {
             }
             Self::UnexpectedCharacter(c, p) => {
                 write!(f, "The character {c} is not recognized at position {p}")
-            }
-            Self::InvalidNumber(text, position) => {
-                write!(f, "Invalid number '{text}' at position {position}")
             }
         }
     }

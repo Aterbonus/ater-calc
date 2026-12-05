@@ -14,5 +14,5 @@ pub use shunting_yard::to_rpn;
 pub use token::Token;
 
 pub fn evaluate_expression(expr: &str) -> Result<f64, CalcError> {
-    Ok(evaluate_rpn(&to_rpn(tokenize(expr)?)?))
+    Ok(evaluate_rpn(&to_rpn(tokenize(expr)?)?)?)
 }

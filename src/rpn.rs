@@ -1,14 +1,14 @@
+use crate::OperatorError;
 use crate::token::Token;
 
-pub fn evaluate_rpn(tokens: &[Token]) -> f64 {
+pub fn evaluate_rpn(tokens: &[Token]) -> Result<f64, OperatorError> {
     let mut values = Vec::<f64>::new();
 
     for token in tokens {
         match token {
             Token::Operator(op) => {
-                if let Ok(n) = (op.apply)(&values.split_off(values.len() - op.arity)) {
-                    values.push(n);
-                }
+                let n = (op.apply)(&values.split_off(values.len() - op.arity))?;
+                values.push(n);
             }
             Token::Number(n) => {
                 values.push(*n);
@@ -17,5 +17,5 @@ pub fn evaluate_rpn(tokens: &[Token]) -> f64 {
         }
     }
 
-    values.pop().unwrap()
+    Ok(values.pop().unwrap())
 }

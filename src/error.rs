@@ -1,5 +1,5 @@
 use std::error::Error;
-use std::fmt::{Display, Formatter};
+use std::fmt::{Debug, Display, Formatter};
 
 #[derive(Debug)]
 pub enum TokenizeError {
@@ -47,7 +47,44 @@ impl Error for ShuntingYardError {}
 impl Display for ShuntingYardError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::MismatchedParenthesis => write!(f, "Mismatched parenthesis at position"),
+            Self::MismatchedParenthesis => write!(f, "Mismatched parenthesis"),
         }
+    }
+}
+
+#[derive(Debug)]
+pub enum CalcError {
+    Operator(OperatorError),
+    ShuntingYard(ShuntingYardError),
+    Tokenize(TokenizeError),
+}
+
+impl Display for CalcError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Operator(e) => Display::fmt(e, f),
+            Self::ShuntingYard(e) => Display::fmt(e, f),
+            Self::Tokenize(e) => Display::fmt(e, f),
+        }
+    }
+}
+
+impl Error for CalcError { }
+
+impl From<OperatorError> for CalcError {
+    fn from(value: OperatorError) -> Self {
+        CalcError::Operator(value)
+    }
+}
+
+impl From<TokenizeError> for CalcError {
+    fn from(value: TokenizeError) -> Self {
+        CalcError::Tokenize(value)
+    }
+}
+
+impl From<ShuntingYardError> for CalcError {
+    fn from(value: ShuntingYardError) -> Self {
+        CalcError::ShuntingYard(value)
     }
 }
